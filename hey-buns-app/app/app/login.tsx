@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Link } from "expo-router";
-import { useAuth } from "../../src/context/AuthContext";
-import { obtenerMensajeError } from "../../src/utils/errores";
+import { useRouter } from "expo-router";
+import { useAuth } from "../src/context/AuthContext";
+import { obtenerMensajeError } from "../src/utils/errores";
 
 export default function Login() {
   const { login } = useAuth();
+  const router = useRouter();
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -18,6 +19,7 @@ export default function Login() {
     try {
       setEnviando(true);
       await login(correo.trim(), password);
+      // La guardia de navegación manda a cada rol a su pantalla
     } catch (e) {
       Alert.alert("No se pudo iniciar sesión", obtenerMensajeError(e));
     } finally {
@@ -27,7 +29,7 @@ export default function Login() {
 
   return (
     <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>Hey Buns</Text>
+      <Text style={estilos.titulo}>Acceso del personal</Text>
 
       <TextInput
         style={estilos.input}
@@ -49,18 +51,18 @@ export default function Login() {
         {enviando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Iniciar sesión</Text>}
       </TouchableOpacity>
 
-      <Link href="/registro" style={estilos.link}>
-        ¿No tienes cuenta? Regístrate
-      </Link>
+      <TouchableOpacity onPress={() => router.back()}>
+        <Text style={estilos.volver}>Volver</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   contenedor: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  titulo: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginBottom: 32 },
+  titulo: { fontSize: 28, fontWeight: "bold", textAlign: "center", marginBottom: 32 },
   input: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 16 },
   boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginTop: 8 },
   textoBoton: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  link: { textAlign: "center", marginTop: 24, color: "#d35400", fontSize: 15 },
+  volver: { textAlign: "center", marginTop: 24, color: "#d35400", fontSize: 16 },
 });

@@ -30,3 +30,38 @@ export interface Producto {
   imagenUrl: string | null;
   disponible: boolean;
 }
+
+export interface PedidoDetalle {
+  producto: string;
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+}
+
+export interface Pedido {
+  id: number;
+  codigoSeguimiento: string | null;
+  tipo: "Local" | "Domicilio";
+  sucursalId: number;
+  sucursal: string;
+  mesaNumero: number | null;
+  nombreCliente: string;
+  telefono: string | null;
+  direccion: string | null;
+  estado: "Pendiente" | "Listo" | "Entregado" | "Enviado" | "Cancelado";
+  total: number;
+  fechaCreacion: string;
+  notas: string | null;
+  detalles: PedidoDetalle[];
+}
+
+export interface PedidoCrear {
+  tipo: "Local" | "Domicilio";
+  sucursalId: number;
+  mesaNumero?: number;
+  nombreCliente: string;
+  telefono?: string;
+  direccion?: string;
+  notas?: string;
+  detalles: { productoId: number; cantidad: number }[];
+}

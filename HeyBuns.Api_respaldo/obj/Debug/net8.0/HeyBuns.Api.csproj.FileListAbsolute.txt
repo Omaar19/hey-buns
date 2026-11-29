@@ -1,0 +1,9 @@
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.csproj.AssemblyReference.cache
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.AssemblyInfoInputs.cache
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.AssemblyInfo.cs
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.csproj.CoreCompileInputs.cache
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\omara\hey-buns\HeyBuns.Api\obj\Debug\net8.0\HeyBuns.Api.sourcelink.json

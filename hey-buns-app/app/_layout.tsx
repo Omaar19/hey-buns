@@ -1,9 +1,10 @@
 import { useEffect } from "react";
-import { Slot, useRouter, useSegments } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import { AuthProvider, useAuth } from "../src/context/AuthContext";
+import { CarritoProvider } from "../src/context/CarritoContext";
 
-// Pantallas que puede ver cualquiera sin iniciar sesión
-const PUBLICAS = ["", "pedir", "login"];
+// Pantallas que puede ver cualquiera sin iniciar sesión (el cliente)
+const PUBLICAS = ["", "pedir", "login", "domicilio", "menu", "carrito", "datos", "seguimiento"];
 
 // Pantalla de inicio de cada rol
 function inicioDelRol(rol: string, tieneSucursal: boolean): string {
@@ -43,13 +44,16 @@ function Guardia() {
     }
   }, [usuario, cargando, sucursalActual, segments]);
 
-  return <Slot />;
+  // Stack permite ir hacia atrás con el botón de volver del celular
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Guardia />
+      <CarritoProvider>
+        <Guardia />
+      </CarritoProvider>
     </AuthProvider>
   );
 }

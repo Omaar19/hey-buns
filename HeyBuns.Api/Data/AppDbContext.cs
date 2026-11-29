@@ -59,6 +59,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Pedido>(e =>
         {
             e.Property(p => p.Tipo).HasMaxLength(20).IsRequired();
+            e.Property(p => p.CodigoSeguimiento).HasMaxLength(32).IsRequired();
+            e.HasIndex(p => p.CodigoSeguimiento).IsUnique();
             e.Property(p => p.NombreCliente).HasMaxLength(100).IsRequired();
             e.Property(p => p.Telefono).HasMaxLength(20);
             e.Property(p => p.Direccion).HasMaxLength(200);

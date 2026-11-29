@@ -8,6 +8,9 @@ public class Pedido
 
     // "Local" (pedido desde la mesa con QR) o "Domicilio"
     public string Tipo { get; set; } = "Local";
+
+    // El cliente no tiene cuenta, con este código puede ver su pedido y cancelarlo
+    public string CodigoSeguimiento { get; set; } = Guid.NewGuid().ToString("N");
     public int? MesaId { get; set; }
     public Mesa? Mesa { get; set; }
 

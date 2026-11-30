@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { useCarrito } from "../src/context/CarritoContext";
@@ -8,40 +8,45 @@ import { codigoPedido } from "../src/utils/codigoPedido";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { dinero } from "../src/utils/formato";
 
-// Paso 4: datos del cliente y confirmar el pedido
+// Datos del cliente y confirmar el pedido: a domicilio pide nombre, teléfono y dirección, en el local solo el nombre
 export default function Datos() {
   const router = useRouter();
-  const { sucursal, items, total, vaciar } = useCarrito();
+  const { sucursal, mesaNumero, items, total, vaciar } = useCarrito();
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [direccion, setDireccion] = useState("");
   const [notas, setNotas] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  if (!sucursal) return <Redirect href="/domicilio" />;
+  if (!sucursal) return <Redirect href="/pedir" />;
+
+  const esLocal = mesaNumero !== null;
 
   const hacerPedido = async () => {
     if (nombre.trim().length === 0) {
       Alert.alert("Datos incompletos", "Escribe tu nombre");
       return;
     }
-    if (telefono.replace(/\D/g, "").length < 10) {
-      Alert.alert("Datos incompletos", "Escribe un teléfono de 10 números");
-      return;
-    }
-    if (direccion.trim().length < 5) {
-      Alert.alert("Datos incompletos", "Escribe tu dirección completa");
-      return;
+    if (!esLocal) {
+      if (telefono.replace(/\D/g, "").length < 10) {
+        Alert.alert("Datos incompletos", "Escribe un teléfono de 10 números");
+        return;
+      }
+      if (direccion.trim().length < 5) {
+        Alert.alert("Datos incompletos", "Escribe tu dirección completa");
+        return;
+      }
     }
 
     try {
       setEnviando(true);
       const pedido = await pedidosService.crear({
-        tipo: "Domicilio",
+        tipo: esLocal ? "Local" : "Domicilio",
         sucursalId: sucursal.id,
+        mesaNumero: esLocal ? mesaNumero : undefined,
         nombreCliente: nombre.trim(),
-        telefono: telefono.trim(),
-        direccion: direccion.trim(),
+        telefono: esLocal ? undefined : telefono.trim(),
+        direccion: esLocal ? undefined : direccion.trim(),
         notas: notas.trim() || undefined,
         detalles: items.map((i) => ({ productoId: i.producto.id, cantidad: i.cantidad })),
       });
@@ -61,23 +66,24 @@ export default function Datos() {
     <SafeAreaView style={estilos.contenedor}>
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         <Text style={estilos.titulo}>Tus datos</Text>
-        <Text style={estilos.subtitulo}>Pedido a domicilio desde {sucursal.nombre}</Text>
+        <Text style={estilos.subtitulo}>
+          {esLocal ? `Pedido en la mesa ${mesaNumero} de ${sucursal.nombre}` : `Pedido a domicilio desde ${sucursal.nombre}`}
+        </Text>
 
         <TextInput style={estilos.input} placeholder="Nombre" value={nombre} onChangeText={setNombre} />
-        <TextInput
-          style={estilos.input}
-          placeholder="Teléfono"
-          keyboardType="phone-pad"
-          value={telefono}
-          onChangeText={setTelefono}
-        />
-        <TextInput style={estilos.input} placeholder="Dirección" value={direccion} onChangeText={setDireccion} />
-        <TextInput
-          style={estilos.input}
-          placeholder="Notas (opcional)"
-          value={notas}
-          onChangeText={setNotas}
-        />
+        {!esLocal ? (
+          <>
+            <TextInput
+              style={estilos.input}
+              placeholder="Teléfono"
+              keyboardType="phone-pad"
+              value={telefono}
+              onChangeText={setTelefono}
+            />
+            <TextInput style={estilos.input} placeholder="Dirección" value={direccion} onChangeText={setDireccion} />
+          </>
+        ) : null}
+        <TextInput style={estilos.input} placeholder="Notas (opcional)" value={notas} onChangeText={setNotas} />
 
         <Text style={estilos.total}>Total: {dinero(total)}</Text>
 

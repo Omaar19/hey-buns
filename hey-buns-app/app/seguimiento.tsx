@@ -8,11 +8,19 @@ import { obtenerMensajeError } from "../src/utils/errores";
 import { dinero } from "../src/utils/formato";
 import { Pedido } from "../src/types";
 
-const MENSAJES: Record<string, string> = {
+const MENSAJES_DOMICILIO: Record<string, string> = {
   Pendiente: "Tu pedido llegó a la cocina",
   Listo: "Tu pedido está listo, pronto lo enviamos",
   Enviado: "Tu pedido va en camino",
   Entregado: "Tu pedido fue entregado",
+  Cancelado: "Pedido cancelado",
+};
+
+const MENSAJES_LOCAL: Record<string, string> = {
+  Pendiente: "Tu pedido llegará pronto",
+  Listo: "Tu pedido está listo, el mesero lo lleva a tu mesa",
+  Enviado: "Tu pedido fue entregado",
+  Entregado: "Tu pedido fue entregado, buen provecho",
   Cancelado: "Pedido cancelado",
 };
 
@@ -110,16 +118,18 @@ export default function Seguimiento() {
   }
 
   const esFinal = ESTADOS_FINALES.includes(pedido.estado);
+  const mensajes = pedido.tipo === "Local" ? MENSAJES_LOCAL : MENSAJES_DOMICILIO;
 
   return (
     <SafeAreaView style={estilos.contenedor}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <Text style={estilos.numero}>Pedido #{pedido.id}</Text>
-        <Text style={estilos.estado}>{MENSAJES[pedido.estado] ?? pedido.estado}</Text>
+        <Text style={estilos.estado}>{mensajes[pedido.estado] ?? pedido.estado}</Text>
 
         <View style={estilos.caja}>
           <Text style={estilos.dato}>Sucursal: {pedido.sucursal}</Text>
           <Text style={estilos.dato}>A nombre de: {pedido.nombreCliente}</Text>
+          {pedido.mesaNumero !== null ? <Text style={estilos.dato}>Mesa: {pedido.mesaNumero}</Text> : null}
           {pedido.direccion ? <Text style={estilos.dato}>Dirección: {pedido.direccion}</Text> : null}
         </View>
 

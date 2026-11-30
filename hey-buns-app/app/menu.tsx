@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, SectionList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { useCarrito } from "../src/context/CarritoContext";
 import { productosService } from "../src/services/productosService";
@@ -11,7 +11,8 @@ import { Producto } from "../src/types";
 // Paso 2: ver el menú y agregar productos al carrito
 export default function Menu() {
   const router = useRouter();
-  const { sucursal, items, agregar, total, cantidadTotal } = useCarrito();
+  const { sucursal, mesaNumero, items, agregar, total, cantidadTotal } = useCarrito();
+  const insets = useSafeAreaInsets();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -29,7 +30,7 @@ export default function Menu() {
   }, []);
 
   // Si no se eligió sucursal, se regresa a elegirla
-  if (!sucursal) return <Redirect href="/domicilio" />;
+  if (!sucursal) return <Redirect href="/pedir" />;
 
   // Agrupa los productos por categoría
   const secciones = Object.values(
@@ -49,10 +50,12 @@ export default function Menu() {
       <View style={estilos.encabezado}>
         <View>
           <Text style={estilos.titulo}>Menú</Text>
-          <Text style={estilos.subtitulo}>Pedido desde {sucursal.nombre}</Text>
+          <Text style={estilos.subtitulo}>
+            {mesaNumero !== null ? `Mesa ${mesaNumero} · ${sucursal.nombre}` : `Pedido desde ${sucursal.nombre}`}
+          </Text>
         </View>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Cambiar sucursal</Text>
+          <Text style={estilos.volver}>{mesaNumero !== null ? "Volver" : "Cambiar sucursal"}</Text>
         </TouchableOpacity>
       </View>
 
@@ -84,7 +87,7 @@ export default function Menu() {
       />
 
       {cantidadTotal > 0 ? (
-        <TouchableOpacity style={estilos.barra} onPress={() => router.push("/carrito")}>
+        <TouchableOpacity style={[estilos.barra, { bottom: insets.bottom + 16 }]} onPress={() => router.push("/carrito")}>
           <Text style={estilos.textoBarra}>
             Ver carrito ({cantidadTotal}) · {dinero(total)}
           </Text>

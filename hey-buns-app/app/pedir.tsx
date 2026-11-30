@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { codigoPedido } from "../src/utils/codigoPedido";
 
@@ -20,10 +20,7 @@ export default function Pedir() {
         <Text style={estilos.textoBoton}>Pedir a domicilio</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={estilos.boton}
-        onPress={() => Alert.alert("Comer aquí", "Esta opción se va a hacer en una siguiente etapa")}
-      >
+      <TouchableOpacity style={estilos.boton} onPress={() => router.push("/escanear")}>
         <Text style={estilos.textoBoton}>Comer aquí (escanear QR)</Text>
       </TouchableOpacity>
 

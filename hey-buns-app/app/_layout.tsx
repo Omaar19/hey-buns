@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { CarritoProvider } from "../src/context/CarritoContext";
 
 // Pantallas que puede ver cualquiera sin iniciar sesión (el cliente)
-const PUBLICAS = ["", "pedir", "login", "domicilio", "menu", "carrito", "datos", "seguimiento"];
+const PUBLICAS = ["", "pedir", "login", "domicilio", "menu", "carrito", "datos", "seguimiento", "escanear"];
 
 // Pantalla de inicio de cada rol
 function inicioDelRol(rol: string, tieneSucursal: boolean): string {

@@ -13,10 +13,13 @@ interface SucursalElegida {
 
 interface CarritoContextType {
   sucursal: SucursalElegida | null;
+  // Si hay mesa, el pedido es en el local, si es null es a domicilio
+  mesaNumero: number | null;
   items: ItemCarrito[];
   total: number;
   cantidadTotal: number;
   elegirSucursal: (sucursal: SucursalElegida) => void;
+  elegirMesa: (sucursal: SucursalElegida, mesa: number) => void;
   agregar: (producto: Producto) => void;
   cambiarCantidad: (productoId: number, cantidad: number) => void;
   vaciar: () => void;
@@ -26,10 +29,23 @@ const CarritoContext = createContext<CarritoContextType>(null as any);
 
 export const useCarrito = () => useContext(CarritoContext);
 
-// Guarda la sucursal elegida y lo que el cliente va agregando al pedido
+// Guarda la sucursal (y la mesa si escaneó el QR) y lo que el cliente va agregando al pedido
 export function CarritoProvider({ children }: { children: ReactNode }) {
   const [sucursal, setSucursal] = useState<SucursalElegida | null>(null);
+  const [mesaNumero, setMesaNumero] = useState<number | null>(null);
   const [items, setItems] = useState<ItemCarrito[]>([]);
+
+  // Pedido a domicilio: se elige la sucursal y no hay mesa
+  const elegirSucursal = (s: SucursalElegida) => {
+    setSucursal(s);
+    setMesaNumero(null);
+  };
+
+  // Pedido en el local: la sucursal y la mesa vienen del QR
+  const elegirMesa = (s: SucursalElegida, mesa: number) => {
+    setSucursal(s);
+    setMesaNumero(mesa);
+  };
 
   const agregar = (producto: Producto) => {
     setItems((actual) => {
@@ -59,7 +75,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
 
   return (
     <CarritoContext.Provider
-      value={{ sucursal, items, total, cantidadTotal, elegirSucursal: setSucursal, agregar, cambiarCantidad, vaciar }}
+      value={{ sucursal, mesaNumero, items, total, cantidadTotal, elegirSucursal, elegirMesa, agregar, cambiarCantidad, vaciar }}
     >
       {children}
     </CarritoContext.Provider>

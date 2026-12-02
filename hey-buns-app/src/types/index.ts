@@ -65,3 +65,33 @@ export interface PedidoCrear {
   notas?: string;
   detalles: { productoId: number; cantidad: number }[];
 }
+
+export interface Categoria {
+  id: number;
+  nombre: string;
+}
+
+export interface ProductoGuardar {
+  categoriaId: number;
+  nombre: string;
+  descripcion?: string;
+  precio: number;
+  disponible: boolean;
+}
+
+export interface Empleado {
+  id: number;
+  nombre: string;
+  correo: string;
+  rol: "Admin" | "Cocinero" | "Mesero";
+  sucursalId: number | null;
+  sucursal: string | null;
+}
+
+export interface EmpleadoGuardar {
+  nombre: string;
+  correo: string;
+  password?: string;
+  rol: "Admin" | "Cocinero" | "Mesero";
+  sucursalId?: number | null;
+}

@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import Encabezado from "../src/components/Encabezado";
+import PopIn from "../src/components/PopIn";
+import RetroBoton from "../src/components/RetroBoton";
+import Texto from "../src/components/Texto";
 import { useAuth } from "../src/context/AuthContext";
 import { sucursalesService } from "../src/services/sucursalesService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { Sucursal } from "../src/types";
 
@@ -32,32 +38,32 @@ export default function AdminSucursal() {
   };
 
   return (
-    <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>Hola, {usuario?.nombre}</Text>
-      <Text style={estilos.subtitulo}>¿A qué sucursal quieres entrar?</Text>
+    <View style={estilos.pantalla}>
+      <Encabezado titulo="Administrador" subtitulo={`Hola, ${usuario?.nombre}`} derecha={<RetroBoton titulo="Cerrar sesión" tam="chico" variante="papel" onPress={logout} />} />
 
-      {cargando ? <ActivityIndicator size="large" /> : null}
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <Texto v="titulo" style={{ textAlign: "center", marginBottom: 20 }}>¿A qué sucursal quieres entrar?</Texto>
 
-      {sucursales.map((s) => (
-        <TouchableOpacity key={s.id} style={estilos.boton} onPress={() => elegir(s)}>
-          <Text style={estilos.textoBoton}>{s.nombre}</Text>
-        </TouchableOpacity>
-      ))}
+        {cargando ? <ActivityIndicator size="large" color={colores.marino} /> : null}
+        {error ? <Texto style={{ textAlign: "center", color: colores.cereza }}>{error}</Texto> : null}
 
-      <TouchableOpacity onPress={logout}>
-        <Text style={estilos.salir}>Cerrar sesión</Text>
-      </TouchableOpacity>
+        {sucursales.map((s) => (
+          <PopIn key={s.id} style={{ marginBottom: 14 }}>
+            <RetroBoton variante="cielo" tam="grande" onPress={() => elegir(s)}>
+              <View style={estilos.fila}>
+                <MaterialCommunityIcons name="storefront-outline" size={30} color={colores.marino} />
+                <Texto v="boton" style={{ fontSize: 20, flex: 1 }}>{s.nombre}</Texto>
+                <MaterialCommunityIcons name="arrow-right" size={22} color={colores.marino} />
+              </View>
+            </RetroBoton>
+          </PopIn>
+        ))}
+      </ScrollView>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  titulo: { fontSize: 28, fontWeight: "bold", textAlign: "center", marginBottom: 8 },
-  subtitulo: { fontSize: 18, textAlign: "center", marginBottom: 32 },
-  boton: { backgroundColor: "#d35400", padding: 16, borderRadius: 6, alignItems: "center", marginBottom: 16 },
-  textoBoton: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  error: { textAlign: "center", marginBottom: 16 },
-  salir: { textAlign: "center", marginTop: 16, color: "#d35400", fontSize: 16 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  fila: { flexDirection: "row", alignItems: "center", gap: 14 },
 });

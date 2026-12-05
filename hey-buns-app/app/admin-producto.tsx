@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import CampoTexto from "../src/components/CampoTexto";
+import Chips from "../src/components/Chips";
+import Encabezado from "../src/components/Encabezado";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { categoriasService } from "../src/services/categoriasService";
 import { productosService } from "../src/services/productosService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
-import Chips from "../src/components/Chips";
 import { Categoria } from "../src/types";
 
 // Formulario para crear un producto o editar uno que ya existe (si llega el id)
@@ -19,6 +26,7 @@ export default function AdminProducto() {
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [precio, setPrecio] = useState("");
+  const [imagenUrl, setImagenUrl] = useState("");
   const [disponible, setDisponible] = useState(true);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -33,6 +41,7 @@ export default function AdminProducto() {
           setNombre(p.nombre);
           setDescripcion(p.descripcion ?? "");
           setPrecio(String(p.precio));
+          setImagenUrl(p.imagenUrl ?? "");
           setDisponible(p.disponible);
         }
       } catch (e) {
@@ -63,6 +72,7 @@ export default function AdminProducto() {
       nombre: nombre.trim(),
       descripcion: descripcion.trim() || undefined,
       precio: precioNumero,
+      imagenUrl: imagenUrl.trim() || undefined,
       disponible,
     };
 
@@ -80,68 +90,46 @@ export default function AdminProducto() {
 
   if (cargando) {
     return (
-      <View style={estilos.centro}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: colores.crema }}>
+        <ActivityIndicator size="large" color={colores.marino} />
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.titulo}>{editando ? "Editar producto" : "Nuevo producto"}</Text>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo={editando ? "Editar producto" : "Nuevo producto"}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
 
-        <Text style={estilos.etiqueta}>Categoría</Text>
-        <Chips
-          envolver
-          opciones={categorias.map((c) => ({ valor: c.id as number | null, etiqueta: c.nombre }))}
-          seleccionado={categoriaId}
-          onChange={setCategoriaId}
-        />
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <RetroTarjeta style={{ marginBottom: 16 }}>
+          <Texto v="etiqueta" style={{ marginBottom: 6 }}>Categoría</Texto>
+          <Chips envolver opciones={categorias.map((c) => ({ valor: c.id as number | null, etiqueta: c.nombre }))} seleccionado={categoriaId} onChange={setCategoriaId} />
 
-        <Text style={estilos.etiqueta}>Nombre</Text>
-        <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} placeholder="Nombre del producto" />
+          <CampoTexto etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder="Nombre del producto" />
+          <CampoTexto etiqueta="Descripción (opcional)" value={descripcion} onChangeText={setDescripcion} placeholder="Descripción" />
+          <CampoTexto etiqueta="Precio" value={precio} onChangeText={setPrecio} placeholder="99.00" keyboardType="decimal-pad" />
+          <CampoTexto etiqueta="URL de la imagen (opcional)" value={imagenUrl} onChangeText={setImagenUrl} placeholder="https://..." autoCapitalize="none" />
 
-        <Text style={estilos.etiqueta}>Descripción (opcional)</Text>
-        <TextInput style={estilos.input} value={descripcion} onChangeText={setDescripcion} placeholder="Descripción" />
+          <View style={estilos.filaSwitch}>
+            <Texto v="etiqueta" style={{ fontSize: 14 }}>Disponible</Texto>
+            <Switch value={disponible} onValueChange={setDisponible} trackColor={{ true: colores.cielo, false: "#ccc" }} thumbColor={disponible ? colores.marino : "#f4f4f4"} />
+          </View>
+        </RetroTarjeta>
 
-        <Text style={estilos.etiqueta}>Precio</Text>
-        <TextInput
-          style={estilos.input}
-          value={precio}
-          onChangeText={setPrecio}
-          placeholder="99.00"
-          keyboardType="decimal-pad"
-        />
-
-        <View style={estilos.filaSwitch}>
-          <Text style={estilos.etiquetaSwitch}>Disponible</Text>
-          <Switch value={disponible} onValueChange={setDisponible} trackColor={{ true: "#d35400" }} />
-        </View>
-
-        <TouchableOpacity style={[estilos.boton, guardando && estilos.botonDeshabilitado]} onPress={guardar} disabled={guardando}>
-          {guardando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Guardar</Text>}
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.cancelar}>Cancelar</Text>
-        </TouchableOpacity>
+        <RetroBoton titulo="Guardar" tam="grande" cargando={guardando} onPress={guardar} />
+        <RetroBoton titulo="Cancelar" variante="papel" tam="chico" onPress={() => router.back()} style={{ marginTop: 14, alignSelf: "center" }} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  centro: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" },
-  contenido: { padding: 24 },
-  titulo: { fontSize: 28, fontWeight: "bold", marginBottom: 16 },
-  etiqueta: { fontSize: 15, fontWeight: "bold", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 16 },
-  filaSwitch: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 },
-  etiquetaSwitch: { fontSize: 16, fontWeight: "bold" },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
-  botonDeshabilitado: { opacity: 0.4 },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
-  cancelar: { textAlign: "center", marginTop: 20, color: "#d35400", fontSize: 16 },
+  filaSwitch: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 });

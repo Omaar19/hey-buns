@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { FlatList, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import Chips from "../src/components/Chips";
+import Encabezado from "../src/components/Encabezado";
+import PedidoCard from "../src/components/PedidoCard";
+import PopIn from "../src/components/PopIn";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { useAuth } from "../src/context/AuthContext";
 import { usePedidos } from "../src/hooks/usePedidos";
 import { pedidosService } from "../src/services/pedidosService";
-import PedidoCard from "../src/components/PedidoCard";
-import Chips from "../src/components/Chips";
+import { colores } from "../src/theme/tema";
 
 const FILTROS = [
   { valor: "", etiqueta: "Todos" },
@@ -38,39 +44,40 @@ export default function AdminPedidos() {
   const lista = [...pedidos].reverse();
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <View style={estilos.encabezado}>
-        <View>
-          <Text style={estilos.titulo}>Pedidos</Text>
-          <Text style={estilos.subtitulo}>
-            {sucursalActual.nombre} · {pedidos.length} pedidos
-          </Text>
-        </View>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Volver</Text>
-        </TouchableOpacity>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo="Pedidos"
+        subtitulo={`${sucursalActual.nombre} · ${pedidos.length} pedidos`}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
+
+      <View style={{ backgroundColor: colores.papel, borderBottomWidth: 2, borderBottomColor: colores.marino }}>
+        <Chips opciones={FILTROS} seleccionado={estado} onChange={setEstado} />
       </View>
 
-      <Chips opciones={FILTROS} seleccionado={estado} onChange={setEstado} />
-
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Texto style={{ textAlign: "center", color: colores.cereza, margin: 12 }}>{error}</Texto> : null}
 
       <FlatList
         data={lista}
         keyExtractor={(p) => p.id.toString()}
-        renderItem={({ item }) => <PedidoCard pedido={item} modo="admin" />}
-        ListEmptyComponent={cargando ? null : <Text style={estilos.vacio}>No hay pedidos con ese filtro</Text>}
+        contentContainerStyle={{ padding: 16 }}
+        renderItem={({ item }) => (
+          <PopIn style={{ marginBottom: 14 }}>
+            <PedidoCard pedido={item} modo="admin" />
+          </PopIn>
+        )}
+        ListEmptyComponent={
+          cargando ? null : (
+            <RetroTarjeta interior={{ padding: 24, alignItems: "center" }}>
+              <Texto v="retro">No hay pedidos con ese filtro</Texto>
+            </RetroTarjeta>
+          )
+        }
       />
-    </SafeAreaView>
+    </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  encabezado: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16, paddingBottom: 0 },
-  titulo: { fontSize: 28, fontWeight: "bold" },
-  subtitulo: { fontSize: 15, color: "#666" },
-  volver: { color: "#d35400", fontSize: 15, fontWeight: "bold" },
-  error: { textAlign: "center", color: "#b00020", margin: 16 },
-  vacio: { textAlign: "center", marginTop: 48, fontSize: 16, color: "#666" },
-});

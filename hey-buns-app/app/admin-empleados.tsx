@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, FlatList, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import Chips from "../src/components/Chips";
+import Encabezado from "../src/components/Encabezado";
+import PopIn from "../src/components/PopIn";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { empleadosService } from "../src/services/empleadosService";
 import { sucursalesService } from "../src/services/sucursalesService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
-import Chips from "../src/components/Chips";
 import { Empleado, Sucursal } from "../src/types";
+
+const ICONO_ROL: Record<string, any> = { Admin: "shield-account-outline", Cocinero: "chef-hat", Mesero: "room-service-outline" };
 
 // Lista de empleados con filtro por sucursal, editar y eliminar
 export default function AdminEmpleados() {
@@ -54,80 +63,63 @@ export default function AdminEmpleados() {
     ]);
   };
 
-  const opciones = [
-    { valor: null as number | null, etiqueta: "Todos" },
-    ...sucursales.map((s) => ({ valor: s.id as number | null, etiqueta: s.nombre })),
-  ];
+  const opciones = [{ valor: null as number | null, etiqueta: "Todos" }, ...sucursales.map((s) => ({ valor: s.id as number | null, etiqueta: s.nombre }))];
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <View style={estilos.encabezado}>
-        <View>
-          <Text style={estilos.titulo}>Empleados</Text>
-          <Text style={estilos.subtitulo}>{empleados.length} empleados</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Volver</Text>
-        </TouchableOpacity>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo="Empleados"
+        subtitulo={`${empleados.length} empleados`}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
 
-      <TouchableOpacity style={estilos.botonAgregar} onPress={() => router.push("/admin-empleado")}>
-        <Text style={estilos.textoBoton}>Agregar empleado</Text>
-      </TouchableOpacity>
+      <View style={{ padding: 16, paddingBottom: 0 }}>
+        <RetroBoton titulo="Agregar empleado" icono={<MaterialCommunityIcons name="plus" size={20} color={colores.marino} />} onPress={() => router.push("/admin-empleado")} />
+      </View>
 
       <Chips opciones={opciones} seleccionado={filtro} onChange={setFiltro} />
 
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Texto style={{ textAlign: "center", color: colores.cereza, margin: 12 }}>{error}</Texto> : null}
 
       <FlatList
         data={empleados}
         keyExtractor={(e) => e.id.toString()}
+        contentContainerStyle={{ padding: 16, paddingTop: 4 }}
+        ListEmptyComponent={<Texto v="suave" style={{ textAlign: "center", marginTop: 30 }}>No hay empleados</Texto>}
         renderItem={({ item }) => (
-          <View style={estilos.tarjeta}>
-            <View style={estilos.info}>
-              <Text style={estilos.nombre}>{item.nombre}</Text>
-              <Text style={estilos.detalle}>{item.correo}</Text>
-              <Text style={estilos.detalle}>
-                {item.rol}
-                {item.sucursal ? ` · ${item.sucursal}` : " · todas las sucursales"}
-              </Text>
-            </View>
-            <View style={estilos.acciones}>
-              <TouchableOpacity
-                style={estilos.botonEditar}
-                onPress={() => router.push({ pathname: "/admin-empleado", params: { id: String(item.id) } })}
-              >
-                <Text style={estilos.textoEditar}>Editar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={estilos.botonEliminar} onPress={() => confirmarEliminar(item)}>
-                <Text style={estilos.textoEliminar}>Eliminar</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          <PopIn style={{ marginBottom: 14 }}>
+            <RetroTarjeta>
+              <View style={estilos.fila}>
+                <View style={estilos.icono}>
+                  <MaterialCommunityIcons name={ICONO_ROL[item.rol] ?? "account"} size={26} color={colores.marino} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Texto v="retro" style={{ fontSize: 17 }}>{item.nombre}</Texto>
+                  <Texto v="suave">{item.correo}</Texto>
+                  <Texto v="etiqueta" style={{ marginTop: 2 }}>
+                    {item.rol}
+                    {item.sucursal ? ` · ${item.sucursal}` : " · todas las sucursales"}
+                  </Texto>
+                </View>
+              </View>
+              <View style={estilos.acciones}>
+                <RetroBoton titulo="Editar" tam="chico" variante="papel" style={{ flex: 1 }} onPress={() => router.push({ pathname: "/admin-empleado", params: { id: String(item.id) } })} />
+                <RetroBoton titulo="Eliminar" tam="chico" variante="peligro" style={{ flex: 1 }} onPress={() => confirmarEliminar(item)} />
+              </View>
+            </RetroTarjeta>
+          </PopIn>
         )}
-        ListEmptyComponent={<Text style={estilos.vacio}>No hay empleados</Text>}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  encabezado: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16 },
-  titulo: { fontSize: 28, fontWeight: "bold" },
-  subtitulo: { fontSize: 15, color: "#666" },
-  volver: { color: "#d35400", fontSize: 15, fontWeight: "bold" },
-  botonAgregar: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginHorizontal: 16 },
-  textoBoton: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  error: { textAlign: "center", color: "#b00020", margin: 16 },
-  vacio: { textAlign: "center", marginTop: 48, fontSize: 16, color: "#666" },
-  tarjeta: { flexDirection: "row", borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginHorizontal: 16, marginBottom: 10 },
-  info: { flex: 1 },
-  nombre: { fontSize: 18, fontWeight: "bold" },
-  detalle: { fontSize: 14, color: "#666", marginTop: 2 },
-  acciones: { justifyContent: "center" },
-  botonEditar: { borderWidth: 1, borderColor: "#d35400", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, marginBottom: 6, alignItems: "center" },
-  textoEditar: { color: "#d35400", fontWeight: "bold" },
-  botonEliminar: { borderWidth: 1, borderColor: "#b00020", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, alignItems: "center" },
-  textoEliminar: { color: "#b00020", fontWeight: "bold" },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  icono: { width: 48, height: 48, borderRadius: 12, backgroundColor: colores.hielo, borderWidth: 2, borderColor: colores.marino, alignItems: "center", justifyContent: "center" },
+  acciones: { flexDirection: "row", gap: 10, marginTop: 12 },
 });

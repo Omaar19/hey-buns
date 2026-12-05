@@ -1,6 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import Encabezado from "../src/components/Encabezado";
+import RetroBoton from "../src/components/RetroBoton";
+import Texto from "../src/components/Texto";
 import { useAuth } from "../src/context/AuthContext";
+import { colores } from "../src/theme/tema";
 
 // Inicio del admin: desde aquí entra a los pedidos, el menú y los empleados
 export default function AdminInicio() {
@@ -12,40 +17,35 @@ export default function AdminInicio() {
     router.replace("/admin-sucursal");
   };
 
+  const Opcion = ({ icono, titulo, detalle, ir, variante }: { icono: any; titulo: string; detalle: string; ir: string; variante: "cielo" | "hielo" | "ambar" }) => (
+    <RetroBoton variante={variante} tam="grande" onPress={() => router.push(ir as any)} style={{ marginBottom: 14 }}>
+      <View style={estilos.fila}>
+        <MaterialCommunityIcons name={icono} size={32} color={colores.marino} />
+        <View style={{ flex: 1 }}>
+          <Texto v="boton" style={{ fontSize: 19 }}>{titulo}</Texto>
+          <Texto v="suave">{detalle}</Texto>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={24} color={colores.marino} />
+      </View>
+    </RetroBoton>
+  );
+
   return (
-    <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>Administrador</Text>
-      <Text style={estilos.texto}>Hola, {usuario?.nombre}</Text>
-      <Text style={estilos.sucursal}>Sucursal: {sucursalActual?.nombre}</Text>
+    <View style={estilos.pantalla}>
+      <Encabezado titulo="Administrador" subtitulo={`${usuario?.nombre} · ${sucursalActual?.nombre}`} derecha={<RetroBoton titulo="Cerrar sesión" tam="chico" variante="papel" onPress={logout} />} />
 
-      <TouchableOpacity style={estilos.boton} onPress={() => router.push("/admin-pedidos")}>
-        <Text style={estilos.textoBoton}>Pedidos</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={estilos.boton} onPress={() => router.push("/admin-menu")}>
-        <Text style={estilos.textoBoton}>Menú (productos)</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={estilos.boton} onPress={() => router.push("/admin-empleados")}>
-        <Text style={estilos.textoBoton}>Empleados</Text>
-      </TouchableOpacity>
+      <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <Opcion icono="receipt-text-outline" titulo="Pedidos" detalle="Ver los pedidos de la sucursal" ir="/admin-pedidos" variante="cielo" />
+        <Opcion icono="hamburger" titulo="Menú (productos)" detalle="Agregar, editar y quitar productos" ir="/admin-menu" variante="hielo" />
+        <Opcion icono="account-group-outline" titulo="Empleados" detalle="Cocineros, meseros y admins" ir="/admin-empleados" variante="ambar" />
 
-      <TouchableOpacity style={estilos.botonSecundario} onPress={cambiarSucursal}>
-        <Text style={estilos.textoSecundario}>Cambiar de sucursal</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={logout}>
-        <Text style={estilos.salir}>Cerrar sesión</Text>
-      </TouchableOpacity>
+        <RetroBoton titulo="Cambiar de sucursal" variante="papel" onPress={cambiarSucursal} style={{ marginTop: 8 }} icono={<MaterialCommunityIcons name="swap-horizontal" size={20} color={colores.marino} />} />
+      </ScrollView>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  titulo: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginBottom: 12 },
-  texto: { fontSize: 18, textAlign: "center" },
-  sucursal: { fontSize: 18, textAlign: "center", marginBottom: 32, fontWeight: "bold" },
-  boton: { backgroundColor: "#d35400", padding: 16, borderRadius: 6, alignItems: "center", marginBottom: 12 },
-  textoBoton: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  botonSecundario: { borderWidth: 1, borderColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginTop: 12 },
-  textoSecundario: { color: "#d35400", fontSize: 16, fontWeight: "bold" },
-  salir: { textAlign: "center", marginTop: 20, color: "#d35400", fontSize: 16 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  fila: { flexDirection: "row", alignItems: "center", gap: 14 },
 });

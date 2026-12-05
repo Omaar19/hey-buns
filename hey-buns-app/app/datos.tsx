@@ -1,9 +1,16 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import CampoTexto from "../src/components/CampoTexto";
+import Encabezado from "../src/components/Encabezado";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { useCarrito } from "../src/context/CarritoContext";
 import { pedidosService } from "../src/services/pedidosService";
+import { colores } from "../src/theme/tema";
 import { codigoPedido } from "../src/utils/codigoPedido";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { dinero } from "../src/utils/formato";
@@ -38,6 +45,10 @@ export default function Datos() {
       }
     }
 
+    // Las notas de cada producto y las generales se juntan en las notas del pedido
+    const notasProductos = items.filter((i) => i.nota.trim()).map((i) => `${i.producto.nombre}: ${i.nota.trim()}`);
+    const notasFinal = [...notasProductos, notas.trim()].filter(Boolean).join(", ").slice(0, 200);
+
     try {
       setEnviando(true);
       const pedido = await pedidosService.crear({
@@ -47,7 +58,7 @@ export default function Datos() {
         nombreCliente: nombre.trim(),
         telefono: esLocal ? undefined : telefono.trim(),
         direccion: esLocal ? undefined : direccion.trim(),
-        notas: notas.trim() || undefined,
+        notas: notasFinal || undefined,
         detalles: items.map((i) => ({ productoId: i.producto.id, cantidad: i.cantidad })),
       });
 
@@ -63,55 +74,43 @@ export default function Datos() {
   };
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.titulo}>Tus datos</Text>
-        <Text style={estilos.subtitulo}>
-          {esLocal ? `Pedido en la mesa ${mesaNumero} de ${sucursal.nombre}` : `Pedido a domicilio desde ${sucursal.nombre}`}
-        </Text>
+    <View style={estilos.pantalla}>
+      <Encabezado
+        titulo="Tus datos"
+        subtitulo={esLocal ? `Mesa ${mesaNumero} · ${sucursal.nombre}` : `A domicilio · ${sucursal.nombre}`}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
 
-        <TextInput style={estilos.input} placeholder="Nombre" value={nombre} onChangeText={setNombre} />
-        {!esLocal ? (
-          <>
-            <TextInput
-              style={estilos.input}
-              placeholder="Teléfono"
-              keyboardType="phone-pad"
-              value={telefono}
-              onChangeText={setTelefono}
-            />
-            <TextInput style={estilos.input} placeholder="Dirección" value={direccion} onChangeText={setDireccion} />
-          </>
-        ) : null}
-        <TextInput style={estilos.input} placeholder="Notas (opcional)" value={notas} onChangeText={setNotas} />
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <RetroTarjeta style={{ marginBottom: 16 }}>
+          <Texto v="retro" style={{ marginBottom: 12 }}>Datos de tu pedido</Texto>
+          <CampoTexto etiqueta="Nombre del cliente" value={nombre} onChangeText={setNombre} placeholder="Tu nombre" />
+          {!esLocal ? (
+            <>
+              <CampoTexto etiqueta="Teléfono" value={telefono} onChangeText={setTelefono} placeholder="Teléfono de contacto" keyboardType="phone-pad" />
+              <CampoTexto etiqueta="Dirección de entrega" value={direccion} onChangeText={setDireccion} placeholder="Calle y número" />
+            </>
+          ) : null}
+          <CampoTexto etiqueta="Notas (opcional)" value={notas} onChangeText={setNotas} placeholder="Algo más que debamos saber" />
+        </RetroTarjeta>
 
-        <Text style={estilos.total}>Total: {dinero(total)}</Text>
-
-        <TouchableOpacity
-          style={[estilos.boton, (enviando || items.length === 0) && estilos.botonDeshabilitado]}
-          onPress={hacerPedido}
-          disabled={enviando || items.length === 0}
-        >
-          {enviando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Hacer pedido</Text>}
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Volver al carrito</Text>
-        </TouchableOpacity>
+        <RetroTarjeta>
+          <View style={estilos.totalFila}>
+            <Texto v="etiqueta" style={{ opacity: 0.8 }}>Total a pagar</Texto>
+            <Texto v="titulo" style={{ fontSize: 26 }}>{dinero(total)}</Texto>
+          </View>
+          <RetroBoton titulo="Hacer pedido" tam="grande" cargando={enviando} deshabilitado={items.length === 0} onPress={hacerPedido} />
+        </RetroTarjeta>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  contenido: { padding: 24 },
-  titulo: { fontSize: 28, fontWeight: "bold", marginBottom: 4 },
-  subtitulo: { fontSize: 15, color: "#666", marginBottom: 24 },
-  input: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 16 },
-  total: { fontSize: 22, fontWeight: "bold", textAlign: "right", marginBottom: 16 },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
-  botonDeshabilitado: { opacity: 0.4 },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
-  volver: { textAlign: "center", marginTop: 24, color: "#d35400", fontSize: 16 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  totalFila: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
 });

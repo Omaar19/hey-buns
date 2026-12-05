@@ -1,12 +1,17 @@
 import { useRef } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { useCarrito } from "../src/context/CarritoContext";
 import { sucursalesService } from "../src/services/sucursalesService";
-import { leerQrMesa } from "../src/utils/qr";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
+import { leerQrMesa } from "../src/utils/qr";
 
 // Pedir en el local: se escanea el QR de la mesa, que trae la sucursal y el número de mesa
 export default function Escanear() {
@@ -48,7 +53,7 @@ export default function Escanear() {
   if (!permiso) {
     return (
       <View style={estilos.centro}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colores.marino} />
       </View>
     );
   }
@@ -56,13 +61,13 @@ export default function Escanear() {
   if (!permiso.granted) {
     return (
       <View style={estilos.centro}>
-        <Text style={estilos.mensaje}>Necesitamos usar la cámara para leer el QR de tu mesa</Text>
-        <TouchableOpacity style={estilos.boton} onPress={pedirPermiso}>
-          <Text style={estilos.textoBoton}>Dar permiso de cámara</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Volver</Text>
-        </TouchableOpacity>
+        <RetroTarjeta style={{ alignSelf: "stretch" }} interior={{ padding: 20, alignItems: "center" }}>
+          <MaterialCommunityIcons name="camera-outline" size={44} color={colores.marino} />
+          <Texto v="retro" style={{ marginVertical: 10, textAlign: "center" }}>Necesitamos tu cámara</Texto>
+          <Texto v="suave" style={{ textAlign: "center", marginBottom: 16 }}>Para leer el QR de tu mesa y saber dónde llevarte tu pedido</Texto>
+          <RetroBoton titulo="Dar permiso de cámara" onPress={pedirPermiso} style={{ alignSelf: "stretch" }} />
+          <RetroBoton titulo="Volver" variante="papel" tam="chico" onPress={() => router.back()} style={{ marginTop: 14 }} />
+        </RetroTarjeta>
       </View>
     );
   }
@@ -76,28 +81,26 @@ export default function Escanear() {
         onBarcodeScanned={alLeer}
       />
 
-      <View style={[estilos.arriba, { top: insets.top + 24 }]}>
-        <Text style={estilos.titulo}>Escanea el QR de tu mesa</Text>
+      <View style={[estilos.arriba, { top: insets.top + 20 }]}>
+        <View style={estilos.cartel}>
+          <Texto v="retro" style={{ fontSize: 17 }}>Escanea el QR de tu mesa</Texto>
+        </View>
       </View>
 
       <View style={estilos.marco} />
 
-      <TouchableOpacity style={[estilos.botonVolver, { bottom: insets.bottom + 24 }]} onPress={() => router.back()}>
-        <Text style={estilos.textoBoton}>Volver</Text>
-      </TouchableOpacity>
+      <View style={[estilos.abajo, { bottom: insets.bottom + 24 }]}>
+        <RetroBoton titulo="Volver" variante="papel" onPress={() => router.back()} />
+      </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   contenedor: { flex: 1, backgroundColor: "#000" },
-  centro: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  mensaje: { fontSize: 18, textAlign: "center", marginBottom: 24 },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
-  volver: { textAlign: "center", marginTop: 24, color: "#d35400", fontSize: 16 },
+  centro: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colores.crema },
   arriba: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  titulo: { color: "#fff", fontSize: 20, fontWeight: "bold", backgroundColor: "rgba(0,0,0,0.6)", paddingVertical: 8, paddingHorizontal: 16, borderRadius: 6 },
-  marco: { position: "absolute", top: "30%", alignSelf: "center", width: 240, height: 240, borderWidth: 3, borderColor: "#fff", borderRadius: 12 },
-  botonVolver: { position: "absolute", left: 24, right: 24, backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
+  cartel: { backgroundColor: colores.papel, borderWidth: 3, borderColor: colores.marino, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 16 },
+  marco: { position: "absolute", top: "30%", alignSelf: "center", width: 240, height: 240, borderWidth: 4, borderColor: colores.cielo, borderRadius: 20 },
+  abajo: { position: "absolute", left: 24, right: 24 },
 });

@@ -1,8 +1,16 @@
 import { useCallback, useState } from "react";
-import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, FlatList, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import Encabezado from "../src/components/Encabezado";
+import PopIn from "../src/components/PopIn";
+import ProductoImagen from "../src/components/ProductoImagen";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { productosService } from "../src/services/productosService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { dinero } from "../src/utils/formato";
 import { Producto } from "../src/types";
@@ -40,10 +48,7 @@ export default function AdminMenu() {
             await productosService.eliminar(p.id);
             await cargar();
           } catch (e) {
-            Alert.alert(
-              "No se pudo eliminar",
-              `${obtenerMensajeError(e)}\n\nSi el producto ya tiene pedidos, mejor márcalo como no disponible.`
-            );
+            Alert.alert("No se pudo eliminar", `${obtenerMensajeError(e)}\n\nSi el producto ya tiene pedidos, mejor márcalo como no disponible.`);
           }
         },
       },
@@ -51,72 +56,57 @@ export default function AdminMenu() {
   };
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <View style={estilos.encabezado}>
-        <View>
-          <Text style={estilos.titulo}>Menú</Text>
-          <Text style={estilos.subtitulo}>{productos.length} productos</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Volver</Text>
-        </TouchableOpacity>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo="Menú"
+        subtitulo={`${productos.length} productos`}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
+
+      <View style={{ padding: 16, paddingBottom: 4 }}>
+        <RetroBoton titulo="Agregar producto" icono={<MaterialCommunityIcons name="plus" size={20} color={colores.marino} />} onPress={() => router.push("/admin-producto")} />
       </View>
 
-      <TouchableOpacity style={estilos.botonAgregar} onPress={() => router.push("/admin-producto")}>
-        <Text style={estilos.textoBoton}>Agregar producto</Text>
-      </TouchableOpacity>
-
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Texto style={{ textAlign: "center", color: colores.cereza, margin: 12 }}>{error}</Texto> : null}
 
       <FlatList
         data={productos}
         keyExtractor={(p) => p.id.toString()}
+        contentContainerStyle={{ padding: 16 }}
+        ListEmptyComponent={<Texto v="suave" style={{ textAlign: "center", marginTop: 30 }}>No hay productos</Texto>}
         renderItem={({ item }) => (
-          <View style={estilos.tarjeta}>
-            <View style={estilos.info}>
-              <Text style={estilos.nombre}>{item.nombre}</Text>
-              <Text style={estilos.detalle}>
-                {item.categoria} · {dinero(item.precio)}
-              </Text>
-              {!item.disponible ? <Text style={estilos.noDisponible}>No disponible</Text> : null}
-            </View>
-            <View style={estilos.acciones}>
-              <TouchableOpacity
-                style={estilos.botonEditar}
-                onPress={() => router.push({ pathname: "/admin-producto", params: { id: String(item.id) } })}
-              >
-                <Text style={estilos.textoEditar}>Editar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={estilos.botonEliminar} onPress={() => confirmarEliminar(item)}>
-                <Text style={estilos.textoEliminar}>Eliminar</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          <PopIn style={{ marginBottom: 14 }}>
+            <RetroTarjeta>
+              <View style={estilos.fila}>
+                <ProductoImagen nombre={item.nombre} categoria={item.categoria} imagenUrl={item.imagenUrl} tam={64} />
+                <View style={{ flex: 1 }}>
+                  <Texto v="retro" style={{ fontSize: 17 }}>{item.nombre}</Texto>
+                  <Texto v="suave">{item.categoria} · {dinero(item.precio)}</Texto>
+                  {!item.disponible ? (
+                    <View style={estilos.noDisponible}>
+                      <Texto v="etiqueta" style={{ color: colores.cereza, fontSize: 10 }}>NO DISPONIBLE</Texto>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+              <View style={estilos.acciones}>
+                <RetroBoton titulo="Editar" tam="chico" variante="papel" style={{ flex: 1 }} onPress={() => router.push({ pathname: "/admin-producto", params: { id: String(item.id) } })} />
+                <RetroBoton titulo="Eliminar" tam="chico" variante="peligro" style={{ flex: 1 }} onPress={() => confirmarEliminar(item)} />
+              </View>
+            </RetroTarjeta>
+          </PopIn>
         )}
-        ListEmptyComponent={<Text style={estilos.vacio}>No hay productos</Text>}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  encabezado: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16 },
-  titulo: { fontSize: 28, fontWeight: "bold" },
-  subtitulo: { fontSize: 15, color: "#666" },
-  volver: { color: "#d35400", fontSize: 15, fontWeight: "bold" },
-  botonAgregar: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginHorizontal: 16, marginBottom: 12 },
-  textoBoton: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  error: { textAlign: "center", color: "#b00020", margin: 16 },
-  vacio: { textAlign: "center", marginTop: 48, fontSize: 16, color: "#666" },
-  tarjeta: { flexDirection: "row", borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginHorizontal: 16, marginBottom: 10 },
-  info: { flex: 1 },
-  nombre: { fontSize: 18, fontWeight: "bold" },
-  detalle: { fontSize: 14, color: "#666", marginTop: 2 },
-  noDisponible: { color: "#b00020", fontWeight: "bold", marginTop: 4 },
-  acciones: { justifyContent: "center" },
-  botonEditar: { borderWidth: 1, borderColor: "#d35400", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, marginBottom: 6, alignItems: "center" },
-  textoEditar: { color: "#d35400", fontWeight: "bold" },
-  botonEliminar: { borderWidth: 1, borderColor: "#b00020", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, alignItems: "center" },
-  textoEliminar: { color: "#b00020", fontWeight: "bold" },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  acciones: { flexDirection: "row", gap: 10, marginTop: 12 },
+  noDisponible: { alignSelf: "flex-start", marginTop: 4, borderWidth: 1, borderColor: colores.cereza, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 1 },
 });

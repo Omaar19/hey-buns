@@ -1,20 +1,26 @@
 import { useState } from "react";
-import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, FlatList } from "react-native";
+import { View } from "react-native";
 import { useAuth } from "../src/context/AuthContext";
 import { usePedidos } from "../src/hooks/usePedidos";
 import { pedidosService } from "../src/services/pedidosService";
 import { obtenerMensajeError } from "../src/utils/errores";
+import { colores } from "../src/theme/tema";
+import Encabezado from "../src/components/Encabezado";
 import PedidoCard from "../src/components/PedidoCard";
+import PopIn from "../src/components/PopIn";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 
-// Pantalla del cocinero: solo ve los pedidos pendientes de su sucursal (la API ya los filtra)
+// Pantalla del cocina: solo ve los pedidos de su sucursal que le tocan (la API ya los filtra)
 export default function Cocina() {
   const { sucursalActual, logout } = useAuth();
   const { pedidos, cargando, error, recargar } = usePedidos(() => pedidosService.listar());
   const [procesando, setProcesando] = useState<number | null>(null);
   const [refrescando, setRefrescando] = useState(false);
 
-  const marcarTerminado = async (id: number) => {
+  const cambiarEstado = async (id: number) => {
     try {
       setProcesando(id);
       await pedidosService.marcarListo(id);
@@ -33,48 +39,35 @@ export default function Cocina() {
   };
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <View style={estilos.encabezado}>
-        <View>
-          <Text style={estilos.titulo}>Cocina</Text>
-          <Text style={estilos.subtitulo}>
-            {sucursalActual?.nombre} · {pedidos.length} pendientes
-          </Text>
-        </View>
-        <TouchableOpacity onPress={logout}>
-          <Text style={estilos.salir}>Cerrar sesión</Text>
-        </TouchableOpacity>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo="Cocina"
+        subtitulo={`${sucursalActual?.nombre} · ${pedidos.length} pendientes`}
+        derecha={<RetroBoton titulo="Cerrar sesión" tam="chico" variante="papel" onPress={logout} />}
+      />
 
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Texto style={{ textAlign: "center", color: colores.cereza, margin: 12 }}>{error}</Texto> : null}
 
       <FlatList
         data={pedidos}
         keyExtractor={(p) => p.id.toString()}
+        contentContainerStyle={{ padding: 16 }}
         refreshing={refrescando}
         onRefresh={jalarParaRecargar}
         renderItem={({ item }) => (
-          <PedidoCard
-            pedido={item}
-            modo="cocina"
-            procesando={procesando === item.id}
-            onAccion={() => marcarTerminado(item.id)}
-          />
+          <PopIn style={{ marginBottom: 14 }}>
+            <PedidoCard pedido={item} modo="cocina" procesando={procesando === item.id} onAccion={() => cambiarEstado(item.id)} />
+          </PopIn>
         )}
         ListEmptyComponent={
-          cargando ? null : <Text style={estilos.vacio}>No hay pedidos pendientes</Text>
+          cargando ? null : (
+            <RetroTarjeta interior={{ padding: 24, alignItems: "center" }}>
+              <Texto v="retro">Sin pedidos pendientes</Texto>
+              <Texto v="suave" style={{ textAlign: "center", marginTop: 4 }}>Cuando llegue un pedido nuevo aparecerá aquí</Texto>
+            </RetroTarjeta>
+          )
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  encabezado: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16 },
-  titulo: { fontSize: 28, fontWeight: "bold" },
-  subtitulo: { fontSize: 15, color: "#666" },
-  salir: { color: "#d35400", fontSize: 15, fontWeight: "bold" },
-  error: { textAlign: "center", color: "#b00020", marginHorizontal: 16, marginBottom: 8 },
-  vacio: { textAlign: "center", marginTop: 48, fontSize: 16, color: "#666" },
-});

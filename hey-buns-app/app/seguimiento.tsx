@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import Encabezado from "../src/components/Encabezado";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { pedidosService } from "../src/services/pedidosService";
+import { colores } from "../src/theme/tema";
 import { codigoPedido } from "../src/utils/codigoPedido";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { dinero } from "../src/utils/formato";
@@ -24,9 +29,17 @@ const MENSAJES_LOCAL: Record<string, string> = {
   Cancelado: "Pedido cancelado",
 };
 
+const ICONOS: Record<string, any> = {
+  Pendiente: "chef-hat",
+  Listo: "bell-ring-outline",
+  Enviado: "moped",
+  Entregado: "check-circle-outline",
+  Cancelado: "close-circle-outline",
+};
+
 const ESTADOS_FINALES = ["Enviado", "Entregado", "Cancelado"];
 
-// Paso 5: ver cómo va el pedido (se actualiza solo) y cancelarlo si sigue pendiente
+// Ver cómo va el pedido (se actualiza solo) y cancelarlo si sigue pendiente
 export default function Seguimiento() {
   const router = useRouter();
   const [codigo, setCodigo] = useState<string | null | undefined>(undefined); // undefined = todavía leyendo
@@ -84,7 +97,7 @@ export default function Seguimiento() {
   if (codigo === undefined) {
     return (
       <View style={estilos.centro}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colores.marino} />
       </View>
     );
   }
@@ -92,10 +105,10 @@ export default function Seguimiento() {
   if (codigo === null) {
     return (
       <View style={estilos.centro}>
-        <Text style={estilos.mensaje}>No tienes ningún pedido activo</Text>
-        <TouchableOpacity onPress={() => router.replace("/")}>
-          <Text style={estilos.enlace}>Volver al inicio</Text>
-        </TouchableOpacity>
+        <RetroTarjeta style={{ alignSelf: "stretch" }} interior={{ padding: 20, alignItems: "center" }}>
+          <Texto v="retro" style={{ textAlign: "center", marginBottom: 12 }}>No tienes ningún pedido activo</Texto>
+          <RetroBoton titulo="Volver al inicio" onPress={() => router.replace("/")} />
+        </RetroTarjeta>
       </View>
     );
   }
@@ -104,14 +117,12 @@ export default function Seguimiento() {
     return (
       <View style={estilos.centro}>
         {error ? (
-          <>
-            <Text style={estilos.mensaje}>{error}</Text>
-            <TouchableOpacity onPress={olvidarPedido}>
-              <Text style={estilos.enlace}>Olvidar este pedido y volver al inicio</Text>
-            </TouchableOpacity>
-          </>
+          <RetroTarjeta style={{ alignSelf: "stretch" }} interior={{ padding: 20, alignItems: "center" }}>
+            <Texto style={{ textAlign: "center", marginBottom: 12 }}>{error}</Texto>
+            <RetroBoton titulo="Olvidar este pedido" variante="papel" tam="chico" onPress={olvidarPedido} />
+          </RetroTarjeta>
         ) : (
-          <ActivityIndicator size="large" />
+          <ActivityIndicator size="large" color={colores.marino} />
         )}
       </View>
     );
@@ -119,65 +130,47 @@ export default function Seguimiento() {
 
   const esFinal = ESTADOS_FINALES.includes(pedido.estado);
   const mensajes = pedido.tipo === "Local" ? MENSAJES_LOCAL : MENSAJES_DOMICILIO;
+  const cancelado = pedido.estado === "Cancelado";
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <ScrollView contentContainerStyle={estilos.contenido}>
-        <Text style={estilos.numero}>Pedido #{pedido.id}</Text>
-        <Text style={estilos.estado}>{mensajes[pedido.estado] ?? pedido.estado}</Text>
+    <View style={estilos.pantalla}>
+      <Encabezado titulo={`Pedido #${pedido.id}`} subtitulo={`${pedido.sucursal} · ${pedido.tipo === "Local" ? `Mesa ${pedido.mesaNumero}` : "A domicilio"}`} />
 
-        <View style={estilos.caja}>
-          <Text style={estilos.dato}>Sucursal: {pedido.sucursal}</Text>
-          <Text style={estilos.dato}>A nombre de: {pedido.nombreCliente}</Text>
-          {pedido.mesaNumero !== null ? <Text style={estilos.dato}>Mesa: {pedido.mesaNumero}</Text> : null}
-          {pedido.direccion ? <Text style={estilos.dato}>Dirección: {pedido.direccion}</Text> : null}
-        </View>
+      <ScrollView contentContainerStyle={{ padding: 16 }}>
+        <RetroTarjeta fondo={cancelado ? "#FFD9DC" : colores.hielo} d={6} style={{ marginBottom: 16 }} interior={{ borderWidth: 3, padding: 20, alignItems: "center" }}>
+          <MaterialCommunityIcons name={ICONOS[pedido.estado] ?? "check-circle-outline"} size={48} color={cancelado ? colores.cereza : colores.azulMedio} />
+          <Texto v="titulo" style={{ textAlign: "center", marginTop: 8 }}>{mensajes[pedido.estado] ?? pedido.estado}</Texto>
+        </RetroTarjeta>
 
-        {pedido.detalles.map((d, i) => (
-          <View key={i} style={estilos.fila}>
-            <Text style={estilos.producto}>
-              {d.cantidad} x {d.producto}
-            </Text>
-            <Text style={estilos.producto}>{dinero(d.subtotal)}</Text>
-          </View>
-        ))}
-        <Text style={estilos.total}>Total: {dinero(pedido.total)}</Text>
+        <RetroTarjeta style={{ marginBottom: 16 }}>
+          <Texto v="etiqueta" style={{ marginBottom: 6 }}>A nombre de: {pedido.nombreCliente}</Texto>
+          {pedido.direccion ? <Texto v="suave" style={{ marginBottom: 6 }}>Dirección: {pedido.direccion}</Texto> : null}
+          {pedido.detalles.map((d, i) => (
+            <View key={i} style={estilos.producto}>
+              <Texto>{d.cantidad} x {d.producto}</Texto>
+              <Texto v="etiqueta">{dinero(d.subtotal)}</Texto>
+            </View>
+          ))}
+          {pedido.notas ? <Texto v="suave" style={{ marginTop: 8, fontStyle: "italic" }}>Notas: {pedido.notas}</Texto> : null}
+          <Texto v="titulo" style={{ textAlign: "right", marginTop: 10 }}>Total: {dinero(pedido.total)}</Texto>
+        </RetroTarjeta>
 
         {pedido.estado === "Pendiente" ? (
-          <TouchableOpacity style={estilos.botonCancelar} onPress={confirmarCancelar} disabled={cancelando}>
-            {cancelando ? <ActivityIndicator color="#b00020" /> : <Text style={estilos.textoCancelar}>Cancelar pedido</Text>}
-          </TouchableOpacity>
+          <RetroBoton titulo="Cancelar pedido" variante="peligro" cargando={cancelando} onPress={confirmarCancelar} style={{ marginBottom: 14 }} />
         ) : null}
 
         {esFinal ? (
-          <TouchableOpacity style={estilos.boton} onPress={olvidarPedido}>
-            <Text style={estilos.textoBoton}>Hacer otro pedido</Text>
-          </TouchableOpacity>
+          <RetroBoton titulo="Hacer otro pedido" tam="grande" onPress={olvidarPedido} />
         ) : (
-          <TouchableOpacity onPress={() => router.replace("/")}>
-            <Text style={estilos.enlace}>Volver al inicio</Text>
-          </TouchableOpacity>
+          <RetroBoton titulo="Volver al inicio" variante="papel" onPress={() => router.replace("/")} />
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  contenido: { padding: 24 },
-  centro: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, backgroundColor: "#fff" },
-  mensaje: { fontSize: 17, textAlign: "center", marginBottom: 16 },
-  numero: { fontSize: 16, color: "#666", textAlign: "center" },
-  estado: { fontSize: 26, fontWeight: "bold", textAlign: "center", marginVertical: 16 },
-  caja: { backgroundColor: "#f3f3f3", borderRadius: 6, padding: 12, marginBottom: 16 },
-  dato: { fontSize: 15, marginBottom: 2 },
-  fila: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  producto: { fontSize: 16 },
-  total: { fontSize: 20, fontWeight: "bold", textAlign: "right", marginVertical: 16 },
-  botonCancelar: { borderWidth: 1, borderColor: "#b00020", padding: 14, borderRadius: 6, alignItems: "center", marginBottom: 12 },
-  textoCancelar: { color: "#b00020", fontSize: 16, fontWeight: "bold" },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
-  enlace: { textAlign: "center", color: "#d35400", fontSize: 16, marginTop: 8 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  centro: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colores.crema },
+  producto: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
 });

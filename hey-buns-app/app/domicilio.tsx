@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import Encabezado from "../src/components/Encabezado";
+import PopIn from "../src/components/PopIn";
+import RetroBoton from "../src/components/RetroBoton";
+import Texto from "../src/components/Texto";
 import { useCarrito } from "../src/context/CarritoContext";
 import { sucursalesService } from "../src/services/sucursalesService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
 import { Sucursal } from "../src/types";
 
@@ -32,32 +39,45 @@ export default function Domicilio() {
   };
 
   return (
-    <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>¿Desde qué sucursal quieres pedir?</Text>
+    <View style={estilos.pantalla}>
+      <Encabezado
+        titulo="Pedir a domicilio"
+        subtitulo="¿Desde qué sucursal quieres pedir?"
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
 
-      {cargando ? <ActivityIndicator size="large" /> : null}
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      <ScrollView contentContainerStyle={estilos.contenido}>
+        {cargando ? <ActivityIndicator size="large" color={colores.marino} /> : null}
+        {error ? <Texto style={{ textAlign: "center", color: colores.cereza }}>{error}</Texto> : null}
 
-      {sucursales.map((s) => (
-        <TouchableOpacity key={s.id} style={estilos.tarjeta} onPress={() => elegir(s)}>
-          <Text style={estilos.nombre}>{s.nombre}</Text>
-          <Text style={estilos.detalle}>Horario: {s.horario}</Text>
-        </TouchableOpacity>
-      ))}
-
-      <TouchableOpacity onPress={() => router.back()}>
-        <Text style={estilos.volver}>Volver</Text>
-      </TouchableOpacity>
+        {sucursales.map((s) => (
+          <PopIn key={s.id} style={{ marginBottom: 14 }}>
+            <RetroBoton variante="papel" tam="grande" onPress={() => elegir(s)}>
+              <View style={estilos.fila}>
+                <View style={estilos.icono}>
+                  <MaterialCommunityIcons name="storefront-outline" size={26} color={colores.marino} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Texto v="boton" style={{ fontSize: 20 }}>{s.nombre}</Texto>
+                  <Texto v="suave">Horario: {s.horario}</Texto>
+                </View>
+                <MaterialCommunityIcons name="chevron-right" size={24} color={colores.marino} />
+              </View>
+            </RetroBoton>
+          </PopIn>
+        ))}
+      </ScrollView>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  titulo: { fontSize: 24, fontWeight: "bold", textAlign: "center", marginBottom: 32 },
-  tarjeta: { borderWidth: 1, borderColor: "#d35400", borderRadius: 6, padding: 16, marginBottom: 16 },
-  nombre: { fontSize: 20, fontWeight: "bold" },
-  detalle: { fontSize: 15, color: "#666", marginTop: 4 },
-  error: { textAlign: "center", marginBottom: 16 },
-  volver: { textAlign: "center", marginTop: 16, color: "#d35400", fontSize: 16 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  contenido: { padding: 20 },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
+  icono: { width: 46, height: 46, borderRadius: 12, backgroundColor: colores.cielo, borderWidth: 2, borderColor: colores.marino, alignItems: "center", justifyContent: "center" },
 });

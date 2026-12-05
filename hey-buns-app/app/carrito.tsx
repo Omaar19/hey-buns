@@ -1,77 +1,89 @@
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import BarraCliente from "../src/components/BarraCliente";
+import BotonIcono from "../src/components/BotonIcono";
+import CampoTexto from "../src/components/CampoTexto";
+import Encabezado from "../src/components/Encabezado";
+import ProductoImagen from "../src/components/ProductoImagen";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { useCarrito } from "../src/context/CarritoContext";
+import { colores } from "../src/theme/tema";
 import { dinero } from "../src/utils/formato";
 
-// Paso 3: revisar el pedido, cambiar cantidades y ver el total
+// Revisar el pedido, cambiar cantidades, agregar notas y ver el total
 export default function Carrito() {
   const router = useRouter();
-  const { items, total, cambiarCantidad } = useCarrito();
+  const { items, total, cambiarCantidad, cambiarNota } = useCarrito();
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <View style={estilos.encabezado}>
-        <Text style={estilos.titulo}>Tu pedido</Text>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.volver}>Seguir pidiendo</Text>
-        </TouchableOpacity>
-      </View>
-
-      <FlatList
-        data={items}
-        keyExtractor={(i) => i.producto.id.toString()}
-        renderItem={({ item }) => (
-          <View style={estilos.fila}>
-            <View style={estilos.info}>
-              <Text style={estilos.nombre}>{item.producto.nombre}</Text>
-              <Text style={estilos.precio}>{dinero(item.producto.precio * item.cantidad)}</Text>
-            </View>
-            <View style={estilos.cantidad}>
-              <TouchableOpacity style={estilos.botonCantidad} onPress={() => cambiarCantidad(item.producto.id, item.cantidad - 1)}>
-                <Text style={estilos.textoCantidad}>-</Text>
-              </TouchableOpacity>
-              <Text style={estilos.numero}>{item.cantidad}</Text>
-              <TouchableOpacity style={estilos.botonCantidad} onPress={() => cambiarCantidad(item.producto.id, item.cantidad + 1)}>
-                <Text style={estilos.textoCantidad}>+</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-        ListEmptyComponent={<Text style={estilos.vacio}>Tu carrito está vacío</Text>}
+    <View style={estilos.pantalla}>
+      <Encabezado
+        titulo="Tu Carrito"
+        subtitulo="Revisa cantidades y notas"
+        izquierda={
+          <BotonIcono onPress={() => router.replace("/menu")}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+        derecha={<RetroBoton titulo="Inicio" tam="chico" variante="papel" onPress={() => router.replace("/")} />}
       />
 
-      <View style={estilos.pie}>
-        <Text style={estilos.total}>Total: {dinero(total)}</Text>
-        <TouchableOpacity
-          style={[estilos.boton, items.length === 0 && estilos.botonDeshabilitado]}
-          onPress={() => router.push("/datos")}
-          disabled={items.length === 0}
-        >
-          <Text style={estilos.textoBoton}>Continuar</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        {items.length === 0 ? (
+          <RetroTarjeta interior={{ padding: 24, alignItems: "center" }}>
+            <MaterialCommunityIcons name="cart-off" size={40} color={colores.marino} />
+            <Texto v="retro" style={{ marginTop: 8 }}>Tu carrito está vacío</Texto>
+            <Texto v="suave" style={{ textAlign: "center", marginVertical: 8 }}>Agrega una hamburguesa, papas o refresco del menú.</Texto>
+            <RetroBoton titulo="Ir al menú" tam="chico" onPress={() => router.replace("/menu")} />
+          </RetroTarjeta>
+        ) : (
+          <>
+            {items.map((item) => (
+              <RetroTarjeta key={item.uid} style={{ marginBottom: 14 }}>
+                <View style={estilos.fila}>
+                  <ProductoImagen nombre={item.producto.nombre} categoria={item.producto.categoria} imagenUrl={item.producto.imagenUrl} tam={56} />
+                  <View style={{ flex: 1 }}>
+                    <Texto v="retro" style={{ fontSize: 16 }}>{item.producto.nombre}</Texto>
+                    <Texto v="etiqueta">{dinero(item.producto.precio * item.cantidad)}</Texto>
+                  </View>
+                  <View style={estilos.cantidad}>
+                    <RetroBoton titulo="-" tam="chico" variante="crema" onPress={() => cambiarCantidad(item.uid, item.cantidad - 1)} />
+                    <Texto v="retro" style={{ width: 24, textAlign: "center", fontSize: 16 }}>{item.cantidad}</Texto>
+                    <RetroBoton titulo="+" tam="chico" onPress={() => cambiarCantidad(item.uid, item.cantidad + 1)} />
+                  </View>
+                </View>
+                <View style={{ marginTop: 10 }}>
+                  <CampoTexto
+                    placeholder="Nota (ej. Sin cebolla)"
+                    value={item.nota}
+                    onChangeText={(t) => cambiarNota(item.uid, t)}
+                    style={{ paddingVertical: 8, fontSize: 12 }}
+                  />
+                </View>
+              </RetroTarjeta>
+            ))}
+
+            <RetroTarjeta>
+              <View style={[estilos.fila, { justifyContent: "space-between", marginBottom: 12 }]}>
+                <Texto v="etiqueta" style={{ opacity: 0.8 }}>Total a pagar</Texto>
+                <Texto v="titulo" style={{ fontSize: 26 }}>{dinero(total)}</Texto>
+              </View>
+              <RetroBoton titulo="Continuar" tam="grande" onPress={() => router.push("/datos")} />
+            </RetroTarjeta>
+          </>
+        )}
+      </ScrollView>
+
+      <BarraCliente activa="carrito" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  encabezado: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16 },
-  titulo: { fontSize: 28, fontWeight: "bold" },
-  volver: { color: "#d35400", fontSize: 15, fontWeight: "bold" },
-  fila: { flexDirection: "row", alignItems: "center", padding: 16, borderBottomWidth: 1, borderBottomColor: "#ddd" },
-  info: { flex: 1 },
-  nombre: { fontSize: 18, fontWeight: "bold" },
-  precio: { fontSize: 15, color: "#666", marginTop: 2 },
-  cantidad: { flexDirection: "row", alignItems: "center" },
-  botonCantidad: { width: 36, height: 36, borderWidth: 1, borderColor: "#d35400", borderRadius: 6, alignItems: "center", justifyContent: "center" },
-  textoCantidad: { fontSize: 20, color: "#d35400", fontWeight: "bold" },
-  numero: { fontSize: 18, marginHorizontal: 12 },
-  vacio: { textAlign: "center", marginTop: 48, fontSize: 16, color: "#666" },
-  pie: { padding: 16, borderTopWidth: 1, borderTopColor: "#ddd" },
-  total: { fontSize: 22, fontWeight: "bold", textAlign: "right", marginBottom: 12 },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center" },
-  botonDeshabilitado: { opacity: 0.4 },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  fila: { flexDirection: "row", alignItems: "center", gap: 10 },
+  cantidad: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

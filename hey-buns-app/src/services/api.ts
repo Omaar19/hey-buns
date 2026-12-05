@@ -1,8 +1,8 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
-// Android emulador: http://10.0.2.2:5000/api  |192.168.1.10  celular con Expo Go: IP de la computadora
-export const API_URL = "http://192.168.1.10:5000/api";
+// Android emulador: http://10.0.2.2:5000/api  |10.182.198.246   192.168.1.10  celular con Expo Go: IP de la computadora
+export const API_URL = "http://10.182.198.246:5000/api";
 const api = axios.create({ baseURL: API_URL, timeout: 10000 });
 
 // Agrega el token JWT en cada petición

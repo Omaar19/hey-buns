@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import BotonIcono from "../src/components/BotonIcono";
+import CampoTexto from "../src/components/CampoTexto";
+import Chips from "../src/components/Chips";
+import Encabezado from "../src/components/Encabezado";
+import RetroBoton from "../src/components/RetroBoton";
+import RetroTarjeta from "../src/components/RetroTarjeta";
+import Texto from "../src/components/Texto";
 import { empleadosService } from "../src/services/empleadosService";
 import { sucursalesService } from "../src/services/sucursalesService";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
-import Chips from "../src/components/Chips";
 import { Sucursal } from "../src/types";
 
 type Rol = "Admin" | "Cocinero" | "Mesero";
@@ -98,79 +105,52 @@ export default function AdminEmpleado() {
 
   if (cargando) {
     return (
-      <View style={estilos.centro}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: colores.crema }}>
+        <ActivityIndicator size="large" color={colores.marino} />
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={estilos.contenedor}>
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-        <Text style={estilos.titulo}>{editando ? "Editar empleado" : "Nuevo empleado"}</Text>
+    <View style={{ flex: 1, backgroundColor: colores.crema }}>
+      <Encabezado
+        titulo={editando ? "Editar empleado" : "Nuevo empleado"}
+        izquierda={
+          <BotonIcono onPress={() => router.back()}>
+            <MaterialCommunityIcons name="arrow-left" size={20} color={colores.marino} />
+          </BotonIcono>
+        }
+      />
 
-        <Text style={estilos.etiqueta}>Nombre</Text>
-        <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} placeholder="Nombre" />
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <RetroTarjeta style={{ marginBottom: 16 }}>
+          <CampoTexto etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder="Nombre" />
+          <CampoTexto etiqueta="Correo" value={correo} onChangeText={setCorreo} placeholder="correo@heybuns.com" autoCapitalize="none" keyboardType="email-address" />
+          <CampoTexto
+            etiqueta={editando ? "Contraseña nueva (vacía para no cambiarla)" : "Contraseña"}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Mínimo 6 caracteres"
+            secureTextEntry
+            autoCapitalize="none"
+          />
 
-        <Text style={estilos.etiqueta}>Correo</Text>
-        <TextInput
-          style={estilos.input}
-          value={correo}
-          onChangeText={setCorreo}
-          placeholder="correo@heybuns.com"
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
+          <Texto v="etiqueta" style={{ marginBottom: 6 }}>Rol</Texto>
+          <Chips envolver opciones={ROLES} seleccionado={rol} onChange={setRol} />
 
-        <Text style={estilos.etiqueta}>{editando ? "Contraseña nueva (déjala vacía para no cambiarla)" : "Contraseña"}</Text>
-        <TextInput
-          style={estilos.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Mínimo 6 caracteres"
-          secureTextEntry
-          autoCapitalize="none"
-        />
+          {rol !== "Admin" ? (
+            <>
+              <Texto v="etiqueta" style={{ marginBottom: 6 }}>Sucursal</Texto>
+              <Chips envolver opciones={sucursales.map((s) => ({ valor: s.id as number | null, etiqueta: s.nombre }))} seleccionado={sucursalId} onChange={setSucursalId} />
+            </>
+          ) : (
+            <Texto v="suave">El admin puede entrar a todas las sucursales</Texto>
+          )}
+        </RetroTarjeta>
 
-        <Text style={estilos.etiqueta}>Rol</Text>
-        <Chips envolver opciones={ROLES} seleccionado={rol} onChange={setRol} />
-
-        {rol !== "Admin" ? (
-          <>
-            <Text style={estilos.etiqueta}>Sucursal</Text>
-            <Chips
-              envolver
-              opciones={sucursales.map((s) => ({ valor: s.id as number | null, etiqueta: s.nombre }))}
-              seleccionado={sucursalId}
-              onChange={setSucursalId}
-            />
-          </>
-        ) : (
-          <Text style={estilos.nota}>El admin puede entrar a todas las sucursales</Text>
-        )}
-
-        <TouchableOpacity style={[estilos.boton, guardando && estilos.botonDeshabilitado]} onPress={guardar} disabled={guardando}>
-          {guardando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Guardar</Text>}
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={estilos.cancelar}>Cancelar</Text>
-        </TouchableOpacity>
+        <RetroBoton titulo="Guardar" tam="grande" cargando={guardando} onPress={guardar} />
+        <RetroBoton titulo="Cancelar" variante="papel" tam="chico" onPress={() => router.back()} style={{ marginTop: 14, alignSelf: "center" }} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: "#fff" },
-  centro: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" },
-  contenido: { padding: 24 },
-  titulo: { fontSize: 28, fontWeight: "bold", marginBottom: 16 },
-  etiqueta: { fontSize: 15, fontWeight: "bold", marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 16 },
-  nota: { fontSize: 14, color: "#666", marginBottom: 16 },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginTop: 8 },
-  botonDeshabilitado: { opacity: 0.4 },
-  textoBoton: { color: "#fff", fontSize: 17, fontWeight: "bold" },
-  cancelar: { textAlign: "center", marginTop: 20, color: "#d35400", fontSize: 16 },
-});

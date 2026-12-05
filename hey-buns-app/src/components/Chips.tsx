@@ -1,4 +1,6 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { colores } from "../theme/tema";
+import Texto from "./Texto";
 
 interface Opcion<T> {
   valor: T;
@@ -15,15 +17,14 @@ interface Props<T> {
 
 // Botones de opción para filtros y formularios
 export default function Chips<T extends string | number | null>({ opciones, seleccionado, onChange, envolver }: Props<T>) {
-  const botones = opciones.map((o) => (
-    <TouchableOpacity
-      key={String(o.valor)}
-      style={[estilos.chip, o.valor === seleccionado && estilos.chipActivo]}
-      onPress={() => onChange(o.valor)}
-    >
-      <Text style={[estilos.texto, o.valor === seleccionado && estilos.textoActivo]}>{o.etiqueta}</Text>
-    </TouchableOpacity>
-  ));
+  const botones = opciones.map((o) => {
+    const activo = o.valor === seleccionado;
+    return (
+      <TouchableOpacity key={String(o.valor)} style={[estilos.chip, activo && estilos.chipActivo]} onPress={() => onChange(o.valor)} activeOpacity={0.8}>
+        <Texto v="etiqueta">{o.etiqueta}</Texto>
+      </TouchableOpacity>
+    );
+  });
 
   if (envolver) return <View style={estilos.envuelto}>{botones}</View>;
 
@@ -35,10 +36,8 @@ export default function Chips<T extends string | number | null>({ opciones, sele
 }
 
 const estilos = StyleSheet.create({
-  fila: { paddingHorizontal: 16, paddingVertical: 8 },
+  fila: { paddingHorizontal: 16, paddingVertical: 10 },
   envuelto: { flexDirection: "row", flexWrap: "wrap", marginBottom: 8 },
-  chip: { borderWidth: 1, borderColor: "#d35400", borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
-  chipActivo: { backgroundColor: "#d35400" },
-  texto: { color: "#d35400", fontSize: 14, fontWeight: "bold" },
-  textoActivo: { color: "#fff" },
+  chip: { borderWidth: 2, borderColor: colores.marino, borderRadius: 20, paddingVertical: 5, paddingHorizontal: 14, marginRight: 8, marginBottom: 6, backgroundColor: colores.crema },
+  chipActivo: { backgroundColor: colores.cielo },
 });

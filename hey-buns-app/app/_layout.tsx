@@ -1,7 +1,19 @@
 import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useFonts } from "expo-font";
+import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
+import {
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from "@expo-google-fonts/plus-jakarta-sans";
 import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { CarritoProvider } from "../src/context/CarritoContext";
+import { ToastProvider } from "../src/components/Toast";
+import { colores } from "../src/theme/tema";
 
 // Pantallas que puede ver cualquiera sin iniciar sesión (el cliente)
 const PUBLICAS = ["", "pedir", "login", "domicilio", "menu", "carrito", "datos", "seguimiento", "escanear"];
@@ -45,14 +57,35 @@ function Guardia() {
   }, [usuario, cargando, sucursalActual, segments]);
 
   // Stack permite ir hacia atrás con el botón de volver del celular
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.crema } }} />;
 }
 
 export default function RootLayout() {
+  // Se cargan las fuentes del diseño antes de mostrar la app
+  const [fuentesListas] = useFonts({
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
+  });
+
+  if (!fuentesListas) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: colores.crema }}>
+        <ActivityIndicator size="large" color={colores.marino} />
+      </View>
+    );
+  }
+
   return (
     <AuthProvider>
       <CarritoProvider>
-        <Guardia />
+        <ToastProvider>
+          <StatusBar style="dark" />
+          <Guardia />
+        </ToastProvider>
       </CarritoProvider>
     </AuthProvider>
   );

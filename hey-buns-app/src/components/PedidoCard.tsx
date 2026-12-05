@@ -1,5 +1,9 @@
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { colores, fuentes } from "../theme/tema";
 import { Pedido } from "../types";
+import RetroBoton from "./RetroBoton";
+import RetroTarjeta from "./RetroTarjeta";
+import Texto from "./Texto";
 
 interface Props {
   pedido: Pedido;
@@ -7,6 +11,14 @@ interface Props {
   procesando?: boolean;
   onAccion?: () => void;
 }
+
+const COLOR_ESTADO: Record<string, string> = {
+  Pendiente: colores.ambar,
+  Listo: colores.cielo,
+  Entregado: colores.hielo,
+  Enviado: colores.hielo,
+  Cancelado: "#FFD9DC",
+};
 
 // Tarjeta de un pedido: el cocinero ve la comanda, el mesero el pedido listo y el admin lo ve completo (sin botón)
 export default function PedidoCard({ pedido, modo, procesando, onAccion }: Props) {
@@ -16,71 +28,60 @@ export default function PedidoCard({ pedido, modo, procesando, onAccion }: Props
   const textoBoton = modo === "cocina" ? "Terminado" : esLocal ? "Pedido entregado" : "Pedido enviado";
 
   return (
-    <View style={estilos.tarjeta}>
+    <RetroTarjeta interior={{ padding: 16 }}>
       <View style={estilos.fila}>
-        <Text style={estilos.titulo}>
-          #{pedido.id} · {destino}
-        </Text>
-        <Text style={estilos.hora}>{hora}</Text>
+        <Texto v="retro">#{pedido.id} · {destino}</Texto>
+        <Texto v="etiqueta" style={{ opacity: 0.8 }}>{hora}</Texto>
       </View>
 
-      <Text style={estilos.cliente}>Cliente: {pedido.nombreCliente}</Text>
+      <Texto v="suave" style={{ marginTop: 2, marginBottom: 10 }}>Cliente: {pedido.nombreCliente}</Texto>
 
       {pedido.detalles.map((d, i) => (
-        <Text key={i} style={estilos.producto}>
-          {d.cantidad} x {d.producto}
-        </Text>
+        <Texto key={i} style={estilos.producto}>{d.cantidad} x {d.producto}</Texto>
       ))}
 
-      {pedido.notas ? <Text style={estilos.notas}>Notas: {pedido.notas}</Text> : null}
+      {pedido.notas ? <Texto v="etiqueta" style={estilos.notas}>Notas: {pedido.notas}</Texto> : null}
 
       {modo === "mesero" ? (
-        <View style={estilos.entrega}>
+        <View style={estilos.caja}>
           {esLocal ? (
-            <Text style={estilos.entregaTexto}>Llevar a la mesa {pedido.mesaNumero}</Text>
+            <Texto v="etiqueta">Llevar a la mesa {pedido.mesaNumero}</Texto>
           ) : (
             <>
-              <Text style={estilos.entregaTexto}>Entregar al repartidor</Text>
-              <Text>{pedido.direccion}</Text>
-              <Text>Tel: {pedido.telefono}</Text>
+              <Texto v="etiqueta">Entregar al repartidor</Texto>
+              <Texto v="suave" style={{ marginTop: 2 }}>{pedido.direccion}</Texto>
+              <Texto v="suave">Tel: {pedido.telefono}</Texto>
             </>
           )}
         </View>
       ) : null}
 
       {modo === "admin" ? (
-        <View style={estilos.entrega}>
-          <Text style={estilos.entregaTexto}>Estado: {pedido.estado}</Text>
+        <View style={estilos.caja}>
+          <View style={[estilos.estado, { backgroundColor: COLOR_ESTADO[pedido.estado] ?? colores.hielo }]}>
+            <Texto v="etiqueta">{pedido.estado}</Texto>
+          </View>
           {!esLocal ? (
             <>
-              <Text>{pedido.direccion}</Text>
-              <Text>Tel: {pedido.telefono}</Text>
+              <Texto v="suave" style={{ marginTop: 6 }}>{pedido.direccion}</Texto>
+              <Texto v="suave">Tel: {pedido.telefono}</Texto>
             </>
           ) : null}
-          <Text style={estilos.total}>Total: ${Number(pedido.total).toFixed(2)}</Text>
+          <Texto v="retro" style={{ marginTop: 6 }}>Total: ${Number(pedido.total).toFixed(2)}</Texto>
         </View>
       ) : null}
 
       {modo !== "admin" ? (
-        <TouchableOpacity style={estilos.boton} onPress={onAccion} disabled={procesando}>
-          {procesando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>{textoBoton}</Text>}
-        </TouchableOpacity>
+        <RetroBoton titulo={textoBoton} onPress={onAccion} cargando={procesando} style={{ marginTop: 14 }} />
       ) : null}
-    </View>
+    </RetroTarjeta>
   );
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginHorizontal: 16, marginBottom: 12, backgroundColor: "#fff" },
-  fila: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  titulo: { fontSize: 20, fontWeight: "bold" },
-  hora: { fontSize: 16, color: "#666" },
-  cliente: { fontSize: 15, marginBottom: 8 },
-  producto: { fontSize: 17, marginBottom: 2 },
-  notas: { fontStyle: "italic", marginTop: 6 },
-  entrega: { marginTop: 10, padding: 8, backgroundColor: "#f3f3f3", borderRadius: 4 },
-  entregaTexto: { fontWeight: "bold", marginBottom: 2 },
-  total: { fontWeight: "bold", marginTop: 4 },
-  boton: { backgroundColor: "#d35400", padding: 12, borderRadius: 6, alignItems: "center", marginTop: 12 },
-  textoBoton: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  fila: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  producto: { fontFamily: fuentes.extra, fontSize: 15, marginBottom: 2 },
+  notas: { fontStyle: "italic", marginTop: 8 },
+  caja: { marginTop: 12, padding: 10, backgroundColor: colores.crema, borderWidth: 2, borderColor: colores.marino, borderRadius: 12 },
+  estado: { alignSelf: "flex-start", borderWidth: 2, borderColor: colores.marino, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 2 },
 });

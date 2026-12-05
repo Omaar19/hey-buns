@@ -1,9 +1,11 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useRef, useState } from "react";
 import { Producto } from "../types";
 
 export interface ItemCarrito {
+  uid: number;
   producto: Producto;
   cantidad: number;
+  nota: string;
 }
 
 interface SucursalElegida {
@@ -20,8 +22,9 @@ interface CarritoContextType {
   cantidadTotal: number;
   elegirSucursal: (sucursal: SucursalElegida) => void;
   elegirMesa: (sucursal: SucursalElegida, mesa: number) => void;
-  agregar: (producto: Producto) => void;
-  cambiarCantidad: (productoId: number, cantidad: number) => void;
+  agregar: (producto: Producto, nota?: string) => void;
+  cambiarCantidad: (uid: number, cantidad: number) => void;
+  cambiarNota: (uid: number, nota: string) => void;
   vaciar: () => void;
 }
 
@@ -34,6 +37,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
   const [sucursal, setSucursal] = useState<SucursalElegida | null>(null);
   const [mesaNumero, setMesaNumero] = useState<number | null>(null);
   const [items, setItems] = useState<ItemCarrito[]>([]);
+  const siguienteUid = useRef(1);
 
   // Pedido a domicilio: se elige la sucursal y no hay mesa
   const elegirSucursal = (s: SucursalElegida) => {
@@ -47,25 +51,28 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     setMesaNumero(mesa);
   };
 
-  const agregar = (producto: Producto) => {
+  // El mismo producto con la misma nota se suma, con otra nota queda en otra línea
+  const agregar = (producto: Producto, nota: string = "") => {
     setItems((actual) => {
-      const existente = actual.find((i) => i.producto.id === producto.id);
+      const existente = actual.find((i) => i.producto.id === producto.id && i.nota === nota);
       if (existente) {
-        return actual.map((i) =>
-          i.producto.id === producto.id ? { ...i, cantidad: Math.min(i.cantidad + 1, 50) } : i
-        );
+        return actual.map((i) => (i.uid === existente.uid ? { ...i, cantidad: Math.min(i.cantidad + 1, 50) } : i));
       }
-      return [...actual, { producto, cantidad: 1 }];
+      return [...actual, { uid: siguienteUid.current++, producto, cantidad: 1, nota }];
     });
   };
 
   // Si la cantidad llega a 0 se quita el producto
-  const cambiarCantidad = (productoId: number, cantidad: number) => {
+  const cambiarCantidad = (uid: number, cantidad: number) => {
     setItems((actual) =>
       cantidad <= 0
-        ? actual.filter((i) => i.producto.id !== productoId)
-        : actual.map((i) => (i.producto.id === productoId ? { ...i, cantidad: Math.min(cantidad, 50) } : i))
+        ? actual.filter((i) => i.uid !== uid)
+        : actual.map((i) => (i.uid === uid ? { ...i, cantidad: Math.min(cantidad, 50) } : i))
     );
+  };
+
+  const cambiarNota = (uid: number, nota: string) => {
+    setItems((actual) => actual.map((i) => (i.uid === uid ? { ...i, nota } : i)));
   };
 
   const vaciar = () => setItems([]);
@@ -75,7 +82,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
 
   return (
     <CarritoContext.Provider
-      value={{ sucursal, mesaNumero, items, total, cantidadTotal, elegirSucursal, elegirMesa, agregar, cambiarCantidad, vaciar }}
+      value={{ sucursal, mesaNumero, items, total, cantidadTotal, elegirSucursal, elegirMesa, agregar, cambiarCantidad, cambiarNota, vaciar }}
     >
       {children}
     </CarritoContext.Provider>

@@ -1,12 +1,21 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import CampoTexto from "../src/components/CampoTexto";
+import Checkerboard from "../src/components/Checkerboard";
+import RetroBoton from "../src/components/RetroBoton";
+import Sombra from "../src/components/Sombra";
+import Texto from "../src/components/Texto";
 import { useAuth } from "../src/context/AuthContext";
+import { colores } from "../src/theme/tema";
 import { obtenerMensajeError } from "../src/utils/errores";
 
 export default function Login() {
   const { login } = useAuth();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -28,41 +37,53 @@ export default function Login() {
   };
 
   return (
-    <View style={estilos.contenedor}>
-      <Text style={estilos.titulo}>Acceso del personal</Text>
+    <View style={[estilos.pantalla, { paddingTop: insets.top }]}>
+      <View style={estilos.franjaArriba}>
+        <Checkerboard alto={14} />
+      </View>
 
-      <TextInput
-        style={estilos.input}
-        placeholder="Correo"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={correo}
-        onChangeText={setCorreo}
-      />
-      <TextInput
-        style={estilos.input}
-        placeholder="Contraseña"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+        <View style={estilos.barra}>
+          <RetroBoton tam="chico" variante="papel" onPress={() => router.back()}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <MaterialCommunityIcons name="arrow-left" size={14} color={colores.marino} />
+              <Texto v="etiqueta">Volver</Texto>
+            </View>
+          </RetroBoton>
+          <View style={estilos.insignia}>
+            <Texto v="etiqueta" style={{ fontSize: 11 }}>HEY BUNS STAFF</Texto>
+          </View>
+        </View>
 
-      <TouchableOpacity style={estilos.boton} onPress={iniciarSesion} disabled={enviando}>
-        {enviando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Iniciar sesión</Text>}
-      </TouchableOpacity>
+        <View style={{ alignItems: "center", marginTop: 28 }}>
+          <Sombra d={4} radio={16}>
+            <View style={estilos.icono}>
+              <MaterialCommunityIcons name="chef-hat" size={34} color={colores.marino} />
+            </View>
+          </Sombra>
+          <Texto v="titulo" style={{ fontSize: 26, marginTop: 14 }}>Acceso del personal</Texto>
+          <Texto v="suave" style={{ marginTop: 4, marginBottom: 24 }}>Cocina, salón y administración</Texto>
+        </View>
 
-      <TouchableOpacity onPress={() => router.back()}>
-        <Text style={estilos.volver}>Volver</Text>
-      </TouchableOpacity>
+        <CampoTexto etiqueta="Correo" value={correo} onChangeText={setCorreo} placeholder="correo@heybuns.com" autoCapitalize="none" keyboardType="email-address" />
+        <CampoTexto etiqueta="Contraseña" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry autoCapitalize="none" />
+
+        <RetroBoton titulo="Iniciar sesión" tam="grande" cargando={enviando} onPress={iniciarSesion} style={{ marginTop: 6 }} />
+      </ScrollView>
+
+      <View style={estilos.franjaAbajo}>
+        <Checkerboard alto={14} />
+      </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  titulo: { fontSize: 28, fontWeight: "bold", textAlign: "center", marginBottom: 32 },
-  input: { borderWidth: 1, borderColor: "#999", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 16 },
-  boton: { backgroundColor: "#d35400", padding: 14, borderRadius: 6, alignItems: "center", marginTop: 8 },
-  textoBoton: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  volver: { textAlign: "center", marginTop: 24, color: "#d35400", fontSize: 16 },
+  pantalla: { flex: 1, backgroundColor: colores.crema },
+  franjaArriba: { borderBottomWidth: 3, borderBottomColor: colores.marino },
+  franjaAbajo: { borderTopWidth: 3, borderTopColor: colores.marino },
+  contenido: { padding: 24, flexGrow: 1 },
+  barra: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  insignia: { backgroundColor: colores.cielo, borderWidth: 2, borderColor: colores.marino, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 3 },
+  icono: { width: 66, height: 66, borderRadius: 16, backgroundColor: colores.cielo, borderWidth: 3, borderColor: colores.marino, alignItems: "center", justifyContent: "center" },
 });
